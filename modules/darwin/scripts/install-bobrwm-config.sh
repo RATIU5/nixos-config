@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Deploy bobrwm config as a real file under ~/.config/bobrwm/config.zon.
+# Deploy bobrwm config as a real file under ~/.config/bobrwm/init.lua.
 # Bobrwm.app (GUI) cannot reliably read home-manager's nix-store symlinks;
 # copy the managed source instead. Reload live when the WM is already running.
 set -euo pipefail
 
 CONFIG_SRC="@configSrc@"
-DEST="${HOME}/.config/bobrwm/config.zon"
+DEST="${HOME}/.config/bobrwm/init.lua"
 
 mkdir -p "$(dirname "$DEST")"
 cp -f "$CONFIG_SRC" "$DEST"

@@ -9,7 +9,7 @@
   };
 
   # bobrwm (tiling WM) is installed as a Homebrew cask (Bobrwm.app). Set
-  # `.start_at_login = true` in dotfiles/config/bobrwm/config.zon so the app
+  # `start_at_login = true` in dotfiles/config/bobrwm/init.lua so the app
   # registers its bundled LaunchAgent; config is copied to a real file on
   # activation (see installBobrwmConfig) because the GUI cannot read nix-store
   # symlinks reliably.
@@ -128,11 +128,11 @@
           $DRY_RUN_CMD ${pkgs.writeShellScript "build-ols"
             (builtins.readFile ./scripts/build-ols.sh)}
         '';
-        # Copy bobrwm config to ~/.config/bobrwm/config.zon (real file, not a
+        # Copy bobrwm config to ~/.config/bobrwm/init.lua (real file, not a
         # nix-store symlink) and reload when Bobrwm.app is already running.
         home.activation.installBobrwmConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
           $DRY_RUN_CMD ${pkgs.writeShellScript "install-bobrwm-config"
-            (builtins.replaceStrings [ "@configSrc@" ] [ "${../../dotfiles/config/bobrwm/config.zon}" ]
+            (builtins.replaceStrings [ "@configSrc@" ] [ "${../../dotfiles/config/bobrwm/init.lua}" ]
               (builtins.readFile ./scripts/install-bobrwm-config.sh))}
         '';
         # Second-brain Obsidian vault: clone the private repo to ~/brain on
