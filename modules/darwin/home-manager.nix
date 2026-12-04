@@ -144,14 +144,6 @@
               echo "warning: could not clone nix-ai-brain vault (SSH key not set up yet?)"
           fi
         '';
-        # Install Rex (Superlogical multiplexer) from the official stable DMG.
-        # No-op once /Applications/Rex.app exists; Rex self-updates (Sparkle).
-        # Force the latest: REX_FORCE=1 nix run .#build-switch
-        home.activation.installRex = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          export PATH="${pkgs.curl}/bin:$PATH"
-          $DRY_RUN_CMD ${pkgs.writeShellScript "install-rex"
-            (builtins.readFile ./scripts/install-rex.sh)}
-        '';
         # Install nub (JS runtime/tooling) via upstream curl installer into
         # ~/.nub/bin. PATH is managed in home-manager zshrc, not shell profiles.
         home.activation.installNub = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

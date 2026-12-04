@@ -6,11 +6,13 @@ lib.optionals (profile != "vm") ([
   "zen"
 
   # Dev tools
+  "rex-app" # Rex terminal multiplexer (Superlogical); also links the `rex` CLI
   "zed" # Code editor (cask so Spotlight/Launchpad/Raycast index it)
   "yaak" # OSS API client (Insomnia alternative)
 
   # Utilities
   "1password"
+  "claude" # Claude desktop app
   "figma"
   "tailscale-app"
   "jordanbaird-ice" # Ice — menu-bar item manager
