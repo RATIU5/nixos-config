@@ -55,11 +55,6 @@ with pkgs; [
   watchexec # Run a command on file change
   xh # Fast HTTP client (httpie-like)
 
-  # AI coding agents
-  # pi: overlaid from numtide/llm-agents.nix (latest release), not nixpkgs pin.
-  # Config lives in dotfiles/pi and is synced to ~/.pi by home.activation.syncPiConfig.
-  pi-coding-agent # pi CLI
-
   # Language toolchains
   bun # JavaScript runtime / package manager
   go # Go

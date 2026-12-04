@@ -176,7 +176,7 @@
       export PATH=$HOME/.local/share/src/conductly/bin:$PATH
       export PATH=$HOME/.local/share/src/conductly/utils:$PATH
       export PYTHONPATH="$HOME/.local-pip/packages:$PYTHONPATH"
-      # bun global CLIs (ctxio, openspec, …) — prefer over ~/.npm-packages
+      # bun global CLIs — prefer over ~/.npm-packages
       export PATH="$HOME/.cache/.bun/bin:$PATH"
       export PATH="$HOME/.nub/bin:$PATH"
       export PATH="$HOME/.bend/bin:$PATH"
@@ -188,7 +188,6 @@
       # Rust toolchain (from project `mise install` or manual rustup) lands here.
       export PATH="$HOME/.cargo/bin:$PATH"
       export PATH="/opt/homebrew/bin:$PATH"
-      export PATH="$HOME/.opencode/bin:$PATH"
       export PATH="$HOME/.local/bin:$PATH"
       [ -d "$HOME/.cache/.bun/bin" ] && export PATH="$HOME/.cache/.bun/bin:$PATH"
 
@@ -205,46 +204,6 @@
       if command -v mise >/dev/null 2>&1; then
         eval "$(mise activate zsh)"
       fi
-
-      # contextio: local LLM proxy (log + redact). Ensures the background
-      # proxy is up, then runs the real pi. Bypass with CONTEXTIO_DISABLED=1
-      # or `command pi`. Proxy itself: ctxio proxy status|stop|monitor.
-      # NOTE: do not use `ctxio proxy -d` — v0.3.0 drops --redact flags.
-      ensure-contextio() {
-        if command -v ensure-contextio-proxy >/dev/null 2>&1; then
-          ensure-contextio-proxy >/dev/null 2>&1 || true
-        elif command -v ctxio >/dev/null 2>&1; then
-          # Fallback: start with full flags via node entry (same as helper).
-          if ! ctxio proxy status 2>/dev/null | grep -Eqi 'running \(pid'; then
-            local entry
-            entry="$(command -v ctxio 2>/dev/null || true)"
-            if [[ -z "$entry" || ! -f "$entry" ]]; then
-              for candidate in \
-                "$HOME/.cache/.bun/install/global/node_modules/@contextio/cli/dist/main.js" \
-                "$HOME/.npm-packages/lib/node_modules/@contextio/cli/dist/main.js"
-              do
-                [[ -f "$candidate" ]] && entry="$candidate" && break
-              done
-            fi
-            if [[ -n "$entry" && -f "$entry" ]]; then
-              local preset="''${CONTEXTIO_REDACT_PRESET:-pii}"
-              local max="''${CONTEXTIO_LOG_MAX_SESSIONS:-50}"
-              mkdir -p "$HOME/.contextio"
-              # Allow x-target-url (used by xAI routing) from localhost only.
-              CONTEXT_PROXY_ALLOW_TARGET_OVERRIDE=1 \
-                nohup node "$entry" proxy --port 4040 --log-max-sessions "$max" --redact --redact-preset "$preset" \
-                >>"$HOME/.contextio/proxy.log" 2>&1 &
-              echo "{\"pid\":$!,\"port\":4040,\"startedAt\":\"$(date -u +%Y-%m-%dT%H:%M:%S.000Z)\"}" >"$HOME/.contextio/background.json"
-            fi
-          fi
-        fi
-      }
-      pi() {
-        if [[ "''${CONTEXTIO_DISABLED:-0}" != "1" ]]; then
-          ensure-contextio
-        fi
-        command pi "$@"
-      }
 
       # lazydocker against the podman machine. Resolve DOCKER_HOST on demand so
       # we don't pay `podman machine inspect` on every shell startup.

@@ -87,11 +87,6 @@
           sessionPath = [ "$HOME/.cargo/bin" ];
           # Ensure the screenshot target dir exists (system.defaults.screencapture.location).
           file."Pictures/Screenshots/.keep".text = "";
-          # Ghostty is a Homebrew cask, which only ships the `ghostty` binary
-          # inside the app bundle. Symlink it onto PATH (~/.local/bin is on PATH)
-          # so the CLI (`ghostty +list-themes`, etc.) works like the old nix build.
-          file.".local/bin/ghostty".source =
-            config.lib.file.mkOutOfStoreSymlink "/Applications/Ghostty.app/Contents/MacOS/ghostty";
           # Bobrwm cask symlinks bobrwm-cli → bobrwm under /opt/homebrew/bin;
           # mirror onto ~/.local/bin for shells and activation scripts that skip
           # the full login PATH.
@@ -149,43 +144,13 @@
               echo "warning: could not clone nix-ai-brain vault (SSH key not set up yet?)"
           fi
         '';
-        # Sync pi (earendil-works) agent config from dotfiles/pi into ~/.pi.
-        # Writable copies so `bun install` and runtime state (auth, sessions)
-        # can live alongside managed files. Skips personal MCP endpoints and
-        # the opencode-cloudflare extension from the reference tree.
-        # herdr-agent-state.ts is owned by `herdr integration install pi` and
-        # is preserved by the sync script.
-        # ${../../dotfiles/pi} is a path literal so Nix copies it into the store
-        # and the activation script always sees a frozen snapshot.
-        home.activation.syncPiConfig =
-          let
-            # Path literal coerced into a string → copied into the Nix store.
-            piSrc = "${../../dotfiles/pi}";
-            syncScript = pkgs.writeShellScript "sync-pi-config"
-              (builtins.replaceStrings [ "@piSrc@" ] [ piSrc ]
-                (builtins.readFile ./scripts/sync-pi-config.sh));
-          in
-          lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-            export PATH="${lib.getBin pkgs.bun}/bin:${lib.getBin pkgs.coreutils}/bin:$PATH"
-            $DRY_RUN_CMD ${syncScript}
-          '';
-        # Install @contextio/cli (LLM API proxy with redaction) via bun -g,
-        # then ensure a background proxy is running so pi (via contextio-proxy.ts)
-        # can route anthropic/openai/google/xai through it.
-        home.activation.installContextio = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          $DRY_RUN_CMD ${pkgs.writeShellScript "install-contextio"
-            (builtins.readFile ./scripts/install-contextio.sh)}
-        '';
-        home.activation.ensureContextioProxy = lib.hm.dag.entryAfter [ "installContextio" ] ''
-          $DRY_RUN_CMD ${pkgs.writeShellScript "ensure-contextio-proxy"
-            (builtins.readFile ./scripts/ensure-contextio-proxy.sh)}
-        '';
-        # Install OpenSpec CLI via bun -g and seed global pi skills/prompts
-        # (~/.pi/agent/{skills,prompts}) so /opsx-* works without per-project
-        # init. Project-local `openspec init --tools pi` still creates openspec/.
-        home.activation.installOpenSpec = lib.hm.dag.entryAfter [ "syncPiConfig" ] ''
-          $DRY_RUN_CMD ${pkgs.writeShellScript "install-openspec"
-            (builtins.readFile ./scripts/install-openspec.sh)}
+        # Install Rex (Superlogical multiplexer) from the official stable DMG.
+        # No-op once /Applications/Rex.app exists; Rex self-updates (Sparkle).
+        # Force the latest: REX_FORCE=1 nix run .#build-switch
+        home.activation.installRex = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          export PATH="${pkgs.curl}/bin:$PATH"
+          $DRY_RUN_CMD ${pkgs.writeShellScript "install-rex"
+            (builtins.readFile ./scripts/install-rex.sh)}
         '';
         # Install nub (JS runtime/tooling) via upstream curl installer into
         # ~/.nub/bin. PATH is managed in home-manager zshrc, not shell profiles.
