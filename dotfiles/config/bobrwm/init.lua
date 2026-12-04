@@ -63,6 +63,12 @@ bobrwm.keymap.set("ctrl+j", "focus_down")
 bobrwm.keymap.set("ctrl+k", "focus_up")
 bobrwm.keymap.set("ctrl+l", "focus_right")
 
+-- swap focused window with its neighbor
+bobrwm.keymap.set("ctrl+shift+h", "swap_left")
+bobrwm.keymap.set("ctrl+shift+j", "swap_down")
+bobrwm.keymap.set("ctrl+shift+k", "swap_up")
+bobrwm.keymap.set("ctrl+shift+l", "swap_right")
+
 bobrwm.keymap.set("ctrl+return", "toggle_split")
 bobrwm.keymap.set("ctrl+f", "toggle_float")
 bobrwm.keymap.set("ctrl+shift+r", "reload_config")
