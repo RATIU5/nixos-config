@@ -1,4 +1,4 @@
-{ config, pkgs, lib, home-manager, user, profile, fullName, email, ... }:
+{ config, pkgs, lib, home-manager, deslop-please, user, profile, fullName, email, ... }:
 
 {
   users.users.${user} = {
@@ -81,7 +81,7 @@
       {
         home = {
           enableNixpkgsReleaseCheck = false;
-          packages = pkgs.callPackage ./packages.nix {};
+          packages = pkgs.callPackage ./packages.nix {} ++ [ deslop-please.packages.${pkgs.stdenv.hostPlatform.system}.default ];
           # GUI apps (Zed) capture env from login shells / session vars.
           # Put cargo on PATH outside interactive zshrc so non-TTY capture works.
           sessionPath = [ "$HOME/.cargo/bin" ];
