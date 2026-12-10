@@ -16,6 +16,7 @@ Reproducible **Apple Silicon macOS** setup using [nix-darwin](https://github.com
 ```
 config.nix            # your settings: name, email, machines (edit this)
 setup.sh              # one-shot bootstrap
+scripts/update.sh     # update everything (flake, brew, mise, AI tools)
 flake.nix             # inputs + outputs (set your secrets repo URL here)
 modules/shared/       # cross-machine: packages, home-manager
 modules/darwin/       # macOS: casks, dock, secrets
@@ -353,4 +354,5 @@ nix run .#build-switch   # apply config changes
 nix run .#rollback       # undo last switch
 nix run .#clean          # remove old generations
 nix flake update         # bump all inputs
+./scripts/update.sh      # all of the above plus brew, mise, claude, bun, uv, rustup
 ```
